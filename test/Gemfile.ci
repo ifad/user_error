@@ -1,0 +1,6 @@
+# CI / smoke Gemfile. Pulls the gem from the checkout (runtime deps only — no
+# dev deps), with the Rails version swept by the CI matrix via RAILS_VERSION.
+source 'https://rubygems.org'
+
+gem 'user_error', path: '..'
+gem 'rails', ENV.fetch('RAILS_VERSION', '~> 8.1.0')
