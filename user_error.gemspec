@@ -22,8 +22,8 @@ Gem::Specification.new do |s|
   # Consumers span Ruby 2.x (pre-upgrade) through 4.0; no required_ruby_version.
   s.add_dependency "rails", ">= 3.2.0"
 
-  s.add_development_dependency "rspec-rails"
-  s.add_development_dependency "capybara"
-  s.add_development_dependency "sqlite3"
+  # The specs boot a minimal Rails app and drive the exceptions_app directly
+  # (see spec/spec_helper.rb), so no rspec-rails / capybara / DB are needed.
+  s.add_development_dependency "rspec"
   s.add_development_dependency "rake"
 end
