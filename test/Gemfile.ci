@@ -1,0 +1,15 @@
+# CI Gemfile for the smoke harness + the rspec suite. `gemspec` pulls the gem's
+# runtime dep plus the dev deps (rspec, nokogiri); the explicit rails pin (swept
+# by the CI matrix) overrides the gemspec's `>= 3.2.0`.
+source 'https://rubygems.org'
+
+# GitHub Actions sets an unspecified matrix var to "" (not unset), so a bare
+# ENV.fetch(...) returns "" and `gem 'x', ""` raises Illformed requirement.
+ci = ->(name, default = nil) { v = ENV[name].to_s.strip; v.empty? ? default : v }
+
+gemspec path: '..'
+gem 'rails', ci.('RAILS_VERSION', '~> 8.1.0')
+
+# activesupport pulls i18n; 1.15 uses Fiber storage that needs Ruby >= 3.2, so
+# hold it back on the older backward-compat rows.
+gem 'i18n', '< 1.15' if RUBY_VERSION < '3.2'

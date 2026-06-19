@@ -11,11 +11,11 @@ module UserError
     end
 
     def show
-      @exception       = env['action_dispatch.exception']
-      @status_code     = ActionDispatch::ExceptionWrapper.new(env, @exception).status_code
+      @exception       = request.env['action_dispatch.exception']
+      @status_code     = ActionDispatch::ExceptionWrapper.new(request.env, @exception).status_code
       @rescue_response = ActionDispatch::ExceptionWrapper.rescue_responses[@exception.class.name]
 
-      if request.format.symbol.in?([nil, :html]) && env['REQUEST_URI'] =~ /\.(\w+)$/i
+      if request.format.symbol.in?([nil, :html]) && request.env['REQUEST_URI'] =~ /\.(\w+)$/i
         # Try to infer the Mime type from the extension
         if (mime = Mime::Type.lookup_by_extension($1))
           request.format = mime.to_sym # Stupid.to_sym
@@ -30,7 +30,7 @@ module UserError
         }
         format.json { render json: { error: details }, status: @status_code }
         format.xml  { render xml: details, root: "error", status: @status_code }
-        format.all  { render nothing: true, status: @status_code }
+        format.all  { head @status_code }
       end
     end
 
